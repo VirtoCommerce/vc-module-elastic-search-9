@@ -22,7 +22,7 @@ public class ElasticSearchFiltersBuilder : IElasticSearchFiltersBuilder
             case IdsFilter idsFilter:
                 if (CanCreateIdsFilter(idsFilter))
                 {
-                    result = CreateIdsFilter(idsFilter);
+                    result = CreateIdsFilter(RemoveNullValues(idsFilter));
                 }
 
                 break;
@@ -30,9 +30,10 @@ public class ElasticSearchFiltersBuilder : IElasticSearchFiltersBuilder
             case TermFilter termFilter:
                 if (CanCreateTermFilter(termFilter))
                 {
-                    result = HasWildcardValue(termFilter)
-                        ? CreateWildcardTermFilter(termFilter, availableFields)
-                        : CreateTermFilter(termFilter, availableFields);
+                    var termFilterWithoutNulls = RemoveNullValues(termFilter);
+                    result = HasWildcardValue(termFilterWithoutNulls)
+                        ? CreateWildcardTermFilter(termFilterWithoutNulls, availableFields)
+                        : CreateTermFilter(termFilterWithoutNulls, availableFields);
                 }
 
                 break;
@@ -318,4 +319,30 @@ public class ElasticSearchFiltersBuilder : IElasticSearchFiltersBuilder
     private static bool CanCreateGeoDistanceFilter(GeoDistanceFilter geoDistanceFilter) => geoDistanceFilter.Location != null;
 
     private static bool CanCreateWildcardTermFilter(WildCardTermFilter wildcardTermFilter) => wildcardTermFilter.Value != null;
+
+    private static TermFilter RemoveNullValues(TermFilter filter)
+    {
+        if (!filter.Values.Contains(null))
+        {
+            return filter;
+        }
+
+        var result = filter.CloneTyped();
+        result.Values = filter.Values.Where(x => x != null).ToList();
+
+        return result;
+    }
+
+    private static IdsFilter RemoveNullValues(IdsFilter filter)
+    {
+        if (!filter.Values.Contains(null))
+        {
+            return filter;
+        }
+
+        var result = filter.CloneTyped();
+        result.Values = filter.Values.Where(x => x != null).ToList();
+
+        return result;
+    }
 }

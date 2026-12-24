@@ -64,6 +64,11 @@ public class ElasticSearchAggregationsBuilder : IElasticSearchAggregationsBuilde
                 keywordProperty.Fields?.TryGetProperty("raw", out _) == true);
     }
 
+    private static bool HasOnlyNullValues(TermAggregationRequest request)
+    {
+        return request.Values?.Count > 0 && request.Values.All(x => x == null);
+    }
+
     protected virtual void AddTermAggregationRequest(IDictionary<string, Aggregation> container,
         string aggregationId,
         string field,
@@ -80,6 +85,11 @@ public class ElasticSearchAggregationsBuilder : IElasticSearchAggregationsBuilde
 
         if (!string.IsNullOrEmpty(field))
         {
+            if (HasOnlyNullValues(termAggregationRequest))
+            {
+                return;
+            }
+
             termsAggregation = new TermsAggregation
             {
                 Field = field,
@@ -88,7 +98,7 @@ public class ElasticSearchAggregationsBuilder : IElasticSearchAggregationsBuilde
 
             if (termAggregationRequest.Values?.Any() == true)
             {
-                termsAggregation.Include = new TermsInclude(termAggregationRequest.Values);
+                termsAggregation.Include = new TermsInclude(termAggregationRequest.Values.Where(x => x != null).ToArray());
             }
         }
 

@@ -12,6 +12,9 @@ The module supports the following Elasticsearch deployment options:
 * Hybrid Mode Search - combine the best search results from full-text and semantic queries.
 * Third-party ML models support.
 
+## Upgrade
+The module cannot work together with the Elastic Search 8 module. If `VirtoCommerce.ElasticSearch8` is installed, uninstall it and restart the platform before you upgrade to version 3.1009.0 or later. Otherwise the admin UI refuses the upgrade. If the module files are replaced directly, the platform does not load `VirtoCommerce.ElasticSearch9`, and a site with `Search:Provider` set to `ElasticSearch9` has no search provider.
+
 ## Configuration
 The Elastic Search provider can be configured using the following keys:
 
