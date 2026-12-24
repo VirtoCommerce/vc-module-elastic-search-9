@@ -9,7 +9,7 @@
     <dependency id="VirtoCommerce.Search" version="3.1000.0" />
   </dependencies>
   <incompatibilities>
-    <dependency id="VirtoCommerce.ElasticSearch8" version="3.1000.0" />
+    <module id="VirtoCommerce.ElasticSearch8" version="3.800.0" />
   </incompatibilities>
 
   <title>Elastic Search 9</title>
